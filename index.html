@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ReportLens — your lab report, in plain words</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔬</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>🔬 ReportLens</h1><p>Lab report → plain Hindi/English. Values flagged against usual reference ranges.</p>
+<button id="lang">हिंदी में देखें</button></header>
+<div class="guard">⚠️ <b>Not a diagnosis.</b> ReportLens explains values only. Reference ranges vary by lab, age, sex and medicines. Always show your report to your doctor. In an emergency, seek care immediately.</div>
+<main>
+<section class="panel"><h2>1 · Add your report</h2>
+<label class="file">📷 Photo / scan of report (OCR in your browser, nothing uploaded)
+<input type="file" id="photo" accept="image/*"></label>
+<p id="ocrStatus" class="note"></p>
+<textarea id="input" rows="9" placeholder="…or paste report text, e.g. Hemoglobin 12.4 g/dL"></textarea>
+<div class="row"><button id="analyze" class="primary">Explain my report</button></div>
+<p class="note">Try a labelled sample:</p><div id="sampleBtns" class="row wrap"></div>
+<p id="stats" class="note"></p></section>
+<section><h2>2 · What each value means</h2><div id="results" class="grid"></div>
+<div id="questions" class="panel"></div>
+<div class="row"><button id="export">⬇ Export summary</button><button id="copy">Copy summary</button></div></section>
+<section class="panel"><h2>3 · Trend view (sample reports)</h2>
+<label>Test <select id="trendKey"></select></label>
+<canvas id="trend" width="720" height="280"></canvas><p id="trendNote" class="note"></p></section>
+</main>
+<footer>Built for SLAY HACKS · Deterministic rules, no AI diagnosis · Your data never leaves this browser.</footer>
+<script src="app.js"></script></body></html>
