@@ -56,13 +56,13 @@ report, and a printable one-page doctor sheet.
 ## Built with
 javascript, html, css, tesseract.js, node (tests)
 
-## Links (fill at submit)
-- Live demo: <DEPLOY URL — pending Vercel/GitHub Pages deploy approval>
-- Repo: <PUBLIC REPO URL — pending creation approval>
-- Demo video: reportlens-demo.mp4 in repo root (42s walkthrough)
+## Links
+- Live demo: https://eren-dotcom.github.io/reportlens/
+- Repo: https://github.com/Eren-dotcom/reportlens
+- Demo video: https://youtu.be/J6zngklR6C8 (42s animated explainer from real
+  Sample A states; screenshot.png in the repo is a live UI capture)
+- Devpost: https://devpost.com/software/reportlens
 
 ## Honest limits (also in README)
 Not a diagnosis. Typical adult reference ranges; the lab's printed range wins.
-OCR needs verification. Sample trend data is anonymized and labelled. Deadline/prize
-figures on the Devpost page conflict (sidebar Dec 26 vs body Dec 7); submitting
-against the sidebar date per the page's own rule.
+OCR needs verification. Sample trend data is anonymized and labelled.
