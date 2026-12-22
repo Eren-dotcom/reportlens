@@ -20,7 +20,7 @@ doctor questions ready, never a diagnosis.
 ## Verified numbers (rerun 2026-12-22)
 | Claim | Result |
 |---|---|
-| Automated tests | **16/16 pass** — `node tests/test_reportlens.js` |
+| Automated tests | **25/25 pass** — `node tests/test_reportlens.js` |
 | Tests recognised | **25** common CBC / LFT / KFT / lipid / thyroid / glucose / vitamin tests, 65 aliases (SGPT→ALT, FBS, Hb…) |
 | Sample A parse | 13 values, 7 abnormal, each with a doctor question in English and Hindi |
 | Backend / accounts | None. Zero-backend static app; report data never leaves the browser |
@@ -48,7 +48,7 @@ python3 -m http.server 8931   # open http://localhost:8931
 
 ## Test
 ```bash
-node tests/test_reportlens.js   # 16 tests: parser, aliases, flagging, guardrails, trend, export
+node tests/test_reportlens.js   # 25 tests: parser, aliases, unit conversion, flagging, guardrails, trend, export
 ```
 
 ## Honest limits
@@ -67,6 +67,6 @@ node tests/test_reportlens.js   # 16 tests: parser, aliases, flagging, guardrail
 ## QA
 2026-12-21 headless Chrome click-through: sample A/C load, custom paste
 (SGPT→ALT, ferritin), Hindi toggle, trend switch, empty-input + export guards —
-all pass, zero console errors. Tests rerun 2026-12-22: 16/16.
+all pass, zero console errors. Tests rerun 2026-12-22: 25/25 (deeper pass: word-boundary aliases, reference-range stripping, g/L, mmol/L, umol/L, nmol/L, lakh and x10^9/L conversion).
 
 MIT licensed — see `LICENSE`. Devpost submission text: `SUBMISSION.md`.

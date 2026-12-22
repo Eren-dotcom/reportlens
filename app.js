@@ -31,21 +31,45 @@ const TESTS = [
 ];
 const BY_KEY = Object.fromEntries(TESTS.map(t=>[t[0],{key:t[0],aliases:t[1],unit:t[2],low:t[3],high:t[4],en:t[5],hi:t[6],qEn:t[7],qHi:t[8]}]));
 function parseNumber(s){return parseFloat(String(s).replace(/,/g,''));}
+const escRe=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+// longest alias first; word boundaries stop 'alt' matching inside 'health' etc.
+const CANDIDATES=TESTS.flatMap(t=>t[1].map(a=>[a,t[0]])).sort((a,b)=>b[0].length-a[0].length)
+  .map(([a,k])=>[new RegExp('(?<![a-z0-9])'+escRe(a)+'(?![a-z0-9])','i'),a,k]);
+// Convert common alternate units to the table unit; unknown units pass through.
+function convertValue(key,value,after){
+  const u=after.toLowerCase();
+  const has=re=>re.test(u);
+  let v=value;
+  if(has(/\blakhs?\b/)&&(key==='platelets'||key==='wbc')) v=value*100000;
+  else if(has(/\bthousand\b/)&&key==='wbc') v=value*1000;
+  else if(has(/x\s*10\^?9\s*\/\s*l|10\^9\/l/)&&(key==='wbc'||key==='platelets')) v=value*1000;
+  else if(key==='hemoglobin'&&has(/g\s*\/\s*l\b/)) v=value/10;
+  else if((key==='glucose_fasting'||key==='glucose_pp')&&has(/mmol\s*\/\s*l/)) v=value*18.016;
+  else if((key==='cholesterol'||key==='ldl'||key==='hdl')&&has(/mmol\s*\/\s*l/)) v=value*38.67;
+  else if(key==='triglycerides'&&has(/mmol\s*\/\s*l/)) v=value*88.57;
+  else if(key==='creatinine'&&has(/(µmol|umol)\s*\/\s*l/)) v=value/88.4;
+  else if(key==='bilirubin'&&has(/(µmol|umol)\s*\/\s*l/)) v=value/17.1;
+  else if(key==='vitamin_d'&&has(/nmol\s*\/\s*l/)) v=value/2.496;
+  else if(key==='vitamin_b12'&&has(/pmol\s*\/\s*l/)) v=value*1.355;
+  else if(key==='iron'&&has(/(µmol|umol)\s*\/\s*l/)) v=value*5.585;
+  return Math.round(v*100)/100;
+}
 function parseReport(text){
   const out=[]; const seen=new Set();
   const lines=String(text||'').split(/\r?\n/);
-  for(const line of lines){
-    const low=line.toLowerCase();
-    // longest alias first to avoid 'iron' matching inside 'ferritin' lines etc.
-    const candidates=TESTS.flatMap(t=>t[1].map(a=>[a,t[0]])).sort((a,b)=>b[0].length-a[0].length);
-    for(const [alias,key] of candidates){
+  for(const rawLine of lines){
+    // Drop parenthetical reference ranges and the '25-OH' prefix so their
+    // numbers are never read as the result value.
+    const line=rawLine.replace(/\([^)]*\)/g,' ').replace(/25\s*-?\s*oh\b/gi,' ');
+    for(const [re,alias,key] of CANDIDATES){
       if(seen.has(key)) continue;
-      const idx=low.indexOf(alias); if(idx<0) continue;
-      const after=line.slice(idx+alias.length);
-      const m=after.match(/[:\-]?\s*(\d[\d,]*\.?\d*)/);
+      const hit=line.match(re); if(!hit) continue;
+      const after=line.slice(hit.index+alias.length);
+      const m=after.match(/[:\-]?\s*[<>]?\s*(\d[\d,]*\.?\d*)/);
       if(!m) continue;
-      const value=parseNumber(m[1]); if(!isFinite(value)) continue;
-      seen.add(key); out.push({key,value,raw:line.trim()}); break;
+      const value=convertValue(key,parseNumber(m[1]),after.slice(m.index+m[0].length));
+      if(!isFinite(value)) continue;
+      seen.add(key); out.push({key,value,raw:rawLine.trim()}); break;
     }
   }
   return out;
